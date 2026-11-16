@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Painel</title>
+  <meta name="theme-color" content="#140a1f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="img/icons/admin-icon.svg">
+  <link rel="apple-touch-icon" href="img/icons/admin-apple-touch.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Painel">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+  <!-- ========== login ========== -->
+  <main class="login" id="login">
+    <form class="login-box" id="login-form">
+      <div class="logo" aria-hidden="true">💌</div>
+      <h1>Painel</h1>
+      <p class="mute">Só você entra aqui.</p>
+      <label for="em">E-mail</label>
+      <input id="em" type="email" placeholder="seu e-mail" autocomplete="username" required>
+      <label for="pw">Senha</label>
+      <input id="pw" type="password" placeholder="senha" autocomplete="current-password" required>
+      <button class="btn" id="go" type="submit">Entrar</button>
+      <p class="erro" id="err" role="alert"></p>
+    </form>
+  </main>
+
+  <!-- ========== app ========== -->
+  <div class="app" id="app" hidden>
+    <aside class="nav" id="nav">
+      <div class="nav-marca"><span aria-hidden="true">💌</span><b>Painel</b></div>
+      <nav aria-label="Seções">
+        <button data-ir="inicio" aria-current="page"><i aria-hidden="true">🏠</i><span>Início</span><em class="bd"
+            hidden></em></button>
+        <button data-ir="respostas"><i aria-hidden="true">💬</i><span>Respostas</span><em class="bd"
+            hidden></em></button>
+        <button data-ir="posts"><i aria-hidden="true">✍️</i><span>Posts dela</span><em class="bd" hidden></em></button>
+        <button data-ir="recados"><i aria-hidden="true">💌</i><span>Recados</span><em class="bd" hidden></em></button>
+        <button data-ir="noite"><i aria-hidden="true">🌙</i><span>Noite</span><em class="bd" hidden></em></button>
+        <button data-ir="ajustes"><i aria-hidden="true">⚙️</i><span>Ajustes</span></button>
+      </nav>
+    </aside>
+
+    <main class="conteudo">
+      <!-- ----- Início ----- -->
+      <section class="tela" id="v-inicio">
+        <header class="topo">
+          <h1>Oi 👋</h1>
+          <p class="mute" id="saudacao">Aqui está o que aconteceu no blog.</p>
+        </header>
+        <div class="tiles" id="tiles"></div>
+        <h2>Atividade recente</h2>
+        <div class="feed" id="feed"></div>
+        <h2>Atalhos</h2>
+        <div class="atalhos">
+          <a class="btn ghost" href="https://thlemoos.github.io/blog/" target="_blank" rel="noopener">Abrir o blog ↗</a>
+          <button class="btn ghost" data-ir="noite">Ir pra noite do jantar</button>
+        </div>
+      </section>
+
+      <!-- ----- Respostas ----- -->
+      <section class="tela" id="v-respostas" hidden>
+        <header class="topo">
+          <h1>Respostas</h1>
+          <p class="mute">O que ela respondeu nos posts e surpresas.</p>
+        </header>
+        <div class="barra"><input type="search" id="q-respostas" placeholder="Buscar nas respostas…"
+            aria-label="Buscar nas respostas"></div>
+        <div class="chips" id="chips-respostas" role="group" aria-label="Filtrar por post"></div>
+        <div class="lista" id="lista-respostas"></div>
+      </section>
+
+      <!-- ----- Posts dela ----- -->
+      <section class="tela" id="v-posts" hidden>
+        <header class="topo">
+          <h1>Posts dela</h1>
+          <p class="mute">O que ela escreve na caixa de posts, numerado.</p>
+        </header>
+        <div class="barra"><input type="search" id="q-posts" placeholder="Buscar nos posts…"
+            aria-label="Buscar nos posts"></div>
+        <div class="lista" id="lista-posts"></div>
+      </section>
+
+      <!-- ----- Recados ----- -->
+      <section class="tela" id="v-recados" hidden>
+        <header class="topo">
+          <h1>Recados</h1>
+          <p class="mute">Mensagens soltas que ela deixou.</p>
+        </header>
+        <div class="barra"><input type="search" id="q-recados" placeholder="Buscar nos recados…"
+            aria-label="Buscar nos recados"></div>
+        <div class="lista" id="lista-recados"></div>
+      </section>
+
+      <!-- ----- Noite ----- -->
+      <section class="tela" id="v-noite" hidden>
+        <header class="topo">
+          <h1>A noite do jantar</h1>
+          <p class="mute">Libere a última página e guarde as fotos e vídeos.</p>
+        </header>
+
+        <div class="painel">
+          <div class="painel-topo">
+            <div>
+              <h3>Página final (Post #10)</h3>
+              <p class="mute" id="fin-st">carregando…</p>
+            </div>
+            <button class="switch" id="fin-tg" role="switch" aria-checked="false" aria-label="Liberar página final"
+              disabled><span></span></button>
+          </div>
+          <p class="mute peq">Quando você liberar, ela abre sozinha no celular de quem estiver com o Post #10 aberto.
+          </p>
+        </div>
+
+        <div class="painel">
+          <h3>Como está a noite</h3>
+          <ol class="passos" id="passos"></ol>
+        </div>
+
+        <div class="painel">
+          <h3>Fotos e vídeos</h3>
+          <label class="drop" id="drop" for="up-f">
+            <input id="up-f" type="file" accept="image/*,video/*" multiple hidden>
+            <span class="drop-i" aria-hidden="true">📷</span>
+            <b>Toque pra escolher</b><span class="mute">ou arraste os arquivos pra cá</span>
+          </label>
+          <div class="fila" id="fila"></div>
+          <input id="up-l" type="text" placeholder="Legenda (opcional, vale pra esse envio)" aria-label="Legenda">
+          <button class="btn" id="up-go" disabled>Enviar</button>
+          <p class="mute peq" id="up-st" role="status" aria-live="polite"></p>
+          <div class="galeria" id="galeria"></div>
+        </div>
+      </section>
+
+      <!-- ----- Ajustes ----- -->
+      <section class="tela" id="v-ajustes" hidden>
+        <header class="topo">
+          <h1>Ajustes</h1>
+        </header>
+        <div class="painel">
+          <h3>Conta</h3>
+          <p class="mute" id="conta">…</p>
+          <button class="btn ghost" id="out">Sair</button>
+        </div>
+        <div class="painel">
+          <h3>Avisos</h3>
+          <p class="mute" id="avisos-st">…</p>
+          <button class="btn" id="avisos" hidden>🔔 Ativar avisos</button>
+          <p class="mute peq">Com o painel aberto ou em segundo plano você recebe um aviso e uma bolinha no ícone quando
+            ela escrever algo.</p>
+        </div>
+        <div class="painel">
+          <h3>Cápsula do tempo</h3>
+          <p class="mute" id="capsula-st"></p>
+        </div>
+        <p class="mute peq" style="text-align:center;margin-top:2rem">Painel v2</p>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/admin.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+
+</html>
