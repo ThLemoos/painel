@@ -69,7 +69,7 @@ function textoDe(r) {
 }
 
 /* ====================== navegação ====================== */
-const TELAS = ["inicio", "respostas", "posts", "recados", "noite", "ajustes"];
+const TELAS = ["inicio", "respostas", "posts", "recados", "noite", "musicas", "linha", "roleta", "ajustes"];
 let atual = "inicio", timerVisto = 0;
 function ir(v, empurra = true) {
     if (!TELAS.includes(v)) v = "inicio";
