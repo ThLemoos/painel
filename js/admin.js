@@ -1,7 +1,7 @@
 // Painel de admin: telas separadas (Início, Respostas, Posts dela, Recados, Noite, Ajustes).
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, query, orderBy, onSnapshot, deleteDoc, doc, setDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, query, orderBy, limit, onSnapshot, deleteDoc, doc, setDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getStorage, ref as sref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -110,6 +110,9 @@ function badges() {
 let toastT = 0;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 3500); }
 function textoAviso(nome, d) {
+    if (nome === "linha") return "Ela colocou uma foto na linha do tempo 📸" + (d && d.legenda ? ": " + d.legenda : "");
+    if (nome === "playlist") return "Ela adicionou uma música 🎶" + (d && d.nome ? ": " + d.nome : "");
+    if (nome === "ideias") return (d && d.feito ? "Marcaram um date como vivido na roleta ✅: " : "Entrou uma ideia nova na roleta 💡: ") + (d && d.texto || "");
     if (nome === "posts_dela") return "Ela publicou um post novo ✍️";
     if (nome === "recados") return "Tem um recado novo 💌";
     switch (d && d.post) {
@@ -321,6 +324,27 @@ function desenhaTudo(nome) {
     $("capsula-st").textContent = "Abre em " + CAPSULA_ABRE.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }) + ". Até lá a resposta dela fica selada aqui também.";
 }
 
+/* ====================== avisos de foto, música e roleta ====================== */
+// Mesmo caminho dos outros avisos (avisar). Foto e música: só o item mais recente (poucas leituras) e só se foi ela.
+function vigia(nome) {
+    let primeira = true;
+    return onSnapshot(query(collection(db, nome), orderBy("criadoEm", "desc"), limit(1)), snap => {
+        if (!primeira) snap.docChanges().forEach(c => { const x = c.doc.data(); if (c.type === "added" && x.quem === "ela" && !c.doc.metadata.hasPendingWrites) avisar(nome, x); });
+        primeira = false;
+    }, e => { console.error(nome, e); toast("Aviso de " + nome + " indisponível: " + (e.code || e.message)); });
+}
+// Roleta: ideias não guardam quem escreveu; o que você mexe no painel (window.__admMexi) não gera aviso.
+function vigiaIdeias() {
+    let primeira = true;
+    return onSnapshot(query(collection(db, "ideias"), orderBy("criadoEm", "asc")), snap => {
+        if (!primeira && Date.now() - (window.__admMexi || 0) > 8000) snap.docChanges().forEach(c => {
+            const x = c.doc.data(); if (c.doc.metadata.hasPendingWrites) return;
+            if (c.type === "added" || (c.type === "modified" && x.feito)) avisar("ideias", x);
+        });
+        primeira = false;
+    }, e => { console.error("ideias", e); toast("Aviso da roleta indisponível: " + (e.code || e.message)); });
+}
+
 let subs = [];
 onAuthStateChanged(auth, u => {
     $("login").hidden = !!u; $("app").hidden = !u;
@@ -330,6 +354,7 @@ onAuthStateChanged(auth, u => {
     estadoAvisos();
     subs = [
         escuta("respostas", true), escuta("posts_dela", true), escuta("recados", true), escuta("memorias", false),
+        vigia("linha"), vigia("playlist"), vigiaIdeias(),
         onSnapshot(doc(db, "noite", "estado"), s => { estadoFinal = !!(s.exists() && s.data().final); renderNoite(); },
             () => { $("fin-st").textContent = "Sem permissão. Adicione a regra da coleção noite no Firestore."; })
     ];

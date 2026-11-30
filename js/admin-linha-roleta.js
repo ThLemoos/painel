@@ -38,6 +38,7 @@ $('lt-mais').onclick = () => { limite += 12; ligarLinha(); };
 /* ====================== roleta ====================== */
 let ideias = [], girando = false, pararRoleta = null;
 $('ro-form').onsubmit = async e => {
+  window.__admMexi = Date.now();
   e.preventDefault();
   const texto = $('ro-nova').value.trim(); if (!texto) return;
   if (await tentar(() => fs.addDoc(fs.collection(db, 'ideias'), { texto, feito: false, feitoEm: null, criadoEm: agora() }), 'Entrou na lista')) e.target.reset();
@@ -61,7 +62,7 @@ function ligarRoleta() {
     $('ro-lista').replaceChildren(...ideias.map(i => {
       const linha = el('div', 'lr-ideia' + (i.feito ? ' feito' : '')), rotulo = el('label'), c = el('input');
       c.type = 'checkbox'; c.checked = !!i.feito;
-      c.onchange = async () => { if (!await tentar(() => fs.updateDoc(fs.doc(db, 'ideias', i.id), { feito: c.checked, feitoEm: c.checked ? agora() : null }))) c.checked = !c.checked; };
+      c.onchange = async () => { window.__admMexi = Date.now(); if (!await tentar(() => fs.updateDoc(fs.doc(db, 'ideias', i.id), { feito: c.checked, feitoEm: c.checked ? agora() : null }))) c.checked = !c.checked; };
       rotulo.append(c, el('span', null, i.texto));
       if (i.feito && i.feitoEm) rotulo.append(el('small', 'mute peq', dataBR(i.feitoEm.toDate(), { day: '2-digit', month: '2-digit' })));
       linha.append(rotulo, apagar(i.ref)); return linha;
