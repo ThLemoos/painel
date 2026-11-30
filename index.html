@@ -47,6 +47,7 @@
             hidden></em></button>
         <button data-ir="posts"><i aria-hidden="true">✍️</i><span>Posts dela</span><em class="bd" hidden></em></button>
         <button data-ir="recados"><i aria-hidden="true">💌</i><span>Recados</span><em class="bd" hidden></em></button>
+        <button data-ir="reacoes"><i aria-hidden="true">💜</i><span>Reações</span></button>
         <button data-ir="noite"><i aria-hidden="true">🌙</i><span>Noite</span><em class="bd" hidden></em></button>
         <button data-ir="musicas"><i aria-hidden="true">🎶</i><span>Músicas</span></button>
         <button data-ir="linha"><i aria-hidden="true">📸</i><span>Linha do tempo</span></button>
@@ -67,7 +68,8 @@
         <div class="feed" id="feed"></div>
         <h2>Atalhos</h2>
         <div class="atalhos">
-          <a class="btn ghost" href="index.html" target="_blank" rel="noopener">Abrir o blog ↗</a>
+          <a class="btn ghost" href="https://SEUUSUARIO.github.io/nosso-blog/" target="_blank" rel="noopener">Abrir o
+            blog ↗</a>
           <button class="btn ghost" data-ir="noite">Ir pra noite do jantar</button>
         </div>
       </section>
@@ -104,6 +106,18 @@
         <div class="barra"><input type="search" id="q-recados" placeholder="Buscar nos recados…"
             aria-label="Buscar nos recados"></div>
         <div class="lista" id="lista-recados"></div>
+      </section>
+
+      <!-- ----- Reações ----- -->
+      <section class="tela" id="v-reacoes" hidden>
+        <header class="topo">
+          <h1>Reações</h1>
+          <p class="mute">Como ela se sentiu em cada post.</p>
+        </header>
+        <div class="painel">
+          <p class="mute" id="re-resumo"></p>
+          <div id="re-lista"></div>
+        </div>
       </section>
 
       <!-- ----- Noite ----- -->
@@ -162,7 +176,8 @@
             <input class="mu-campo" id="mu-recado" maxlength="300" placeholder="Recado" aria-label="Recado">
             <button class="btn" type="submit">Adicionar</button>
           </form>
-          <a class="btn ghost mu-ver" href="posts/playlist.html" target="_blank" rel="noopener">Ver a página como ela vê
+          <a class="btn ghost mu-ver" href="https://SEUUSUARIO.github.io/nosso-blog/posts/playlist.html" target="_blank"
+            rel="noopener">Ver a página como ela vê
             ↗</a>
           <div id="mu-lista"></div>
         </div>
@@ -240,6 +255,7 @@
   <script type="module" src="js/admin.js"></script>
   <script type="module" src="js/admin-playlist.js"></script>
   <script type="module" src="js/admin-linha-roleta.js"></script>
+  <script type="module" src="js/admin-reacoes.js"></script>
   <script src="js/tema.js" defer></script>
   <script src="js/pwa.js"></script>
 </body>
