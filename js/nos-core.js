@@ -44,11 +44,29 @@ export function player(m) {
   return f;
 }
 
+// o navegador não abre HEIC/HEIF: converte para JPEG (o conversor só é baixado quando precisa)
+async function converterHeic(arquivo) {
+  if (!window.HeicTo) await new Promise((ok, erro) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js';
+    s.onload = ok; s.onerror = () => { s.remove(); erro(new Error('sem internet para converter a foto')); };
+    document.head.append(s);
+  });
+  return window.HeicTo({ blob: arquivo, type: 'image/jpeg', quality: .9 });
+}
+
 // reduz a foto no aparelho para caber no Firestore (limite de 1 MB por documento)
 export async function comprimir(arquivo, limite = 280000) {
-  const url = URL.createObjectURL(arquivo);
+  let url = URL.createObjectURL(arquivo);
   try {
-    const img = new Image(); img.src = url; await img.decode();
+    const img = new Image(); img.src = url;
+    try { await img.decode(); }
+    catch (e) {
+      if (!/\.hei[cf]$/i.test(arquivo.name) && !/hei[cf]/i.test(arquivo.type)) throw e;
+      const jpg = await converterHeic(arquivo);
+      URL.revokeObjectURL(url); url = URL.createObjectURL(jpg);
+      img.src = url; await img.decode();
+    }
     let lado = 1280, q = .82;
     for (let i = 0; i < 9; i++) {
       const k = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
