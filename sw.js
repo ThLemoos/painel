@@ -71,7 +71,7 @@ self.addEventListener('notificationclick', e => {
     e.waitUntil((async () => {
         const destino = e.notification.data && e.notification.data.url;
         const base = self.registration.scope;
-        let alvo = new URL(destino || 'admin.html', base).href;
+        let alvo = new URL(destino || './', base).href;
         if (!alvo.startsWith(base)) alvo = base; // nunca abre site de fora
         const lista = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
         for (const c of lista) if (c.url === alvo && 'focus' in c) return c.focus();
