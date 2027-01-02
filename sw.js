@@ -2,7 +2,7 @@
 // Estratégia: REDE PRIMEIRO. Com internet, o app sempre busca a versão mais nova
 // (ignorando o cache do navegador); sem internet, usa a última cópia guardada.
 // Assim, tudo que você publicar no GitHub aparece no app instalado.
-const CACHE = 'nosso-blog-v7';
+const CACHE = 'nosso-blog-v8';
 const CORE = ['./', 'index.html', 'posts/post-2.html', 'css/style.css', 'css/carta.css', 'css/post2.css',
     'js/main.js', 'js/charada.js', 'js/carta.js', 'js/post2.js', 'js/pwa.js', 'js/tema.js', 'img/foto.jpg',
     'manifest.webmanifest', 'img/icons/icon-192.png'];
