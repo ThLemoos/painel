@@ -13,7 +13,7 @@ function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.c
 
 /* ====================== Cápsula do tempo (Post #6) ======================
    A mensagem dela fica ESCONDIDA aqui até a data. Mantenha igual à ABRE_EM do js/post6.js. */
-const CAPSULA_ABRE = new Date("2027-01-01T09:00:00-03:00");
+const CAPSULA_ABRE = new Date("2027-01-31T09:00:00-03:00");
 const ehSurpresa3 = r => r.post === 6 && r.itens && r.itens[0] && String(r.itens[0].pergunta).startsWith("Surpresa #3");
 const ehCapsula = r => r.post === 6 && Array.isArray(r.itens) && !ehSurpresa3(r);
 const capsulaSelada = r => ehCapsula(r) && Date.now() < CAPSULA_ABRE.getTime();

@@ -17,23 +17,59 @@ $('lt-form').onsubmit = async e => {
   if (await tentar(async () => fs.addDoc(fs.collection(db, 'linha'), { img: await comprimir(arq), data: $('lt-data').value, legenda: $('lt-leg').value.trim(), local: $('lt-local').value.trim(), quem: 'ele', criadoEm: agora() }), 'Foto guardada 💜')) e.target.reset();
   b.disabled = false;
 };
-// igual à página dela: de 12 em 12, das mais recentes; na tela, em ordem de data
-let limite = 12, pararLinha = null;
+// ordem escolhida no painel; foto sem "ordem" (nova) vai pro fim, por data
+const posicao = d => typeof d.data().ordem === 'number' ? d.data().ordem : Infinity;
+const emOrdem = docs => [...docs].sort((a, b) => (posicao(a) - posicao(b) || 0) || String(a.data().data).localeCompare(String(b.data().data)));
+let fotos = [], rascunho = null, pararLinha = null;
+const btOrg = botao('btn ghost', '↕ Organizar fotos', () => { rascunho = emOrdem(fotos); desenharLinha(); });
+$('lt-lista').before(btOrg);
+
+function mover(de, para) {
+  if (para < 0 || para >= rascunho.length) return;
+  rascunho.splice(para, 0, ...rascunho.splice(de, 1));
+  desenharLinha();
+}
+async function gravarOrdem(lista, valor, ok) {
+  const lote = fs.writeBatch(db);
+  lista.forEach((d, i) => lote.update(d.ref, { ordem: valor(i) }));
+  if (await tentar(() => lote.commit(), ok)) { rascunho = null; desenharLinha(); }
+}
+function desenharOrganizar() {
+  const barra = el('div', 'lr-barra');
+  barra.append(
+    botao('btn', 'Salvar ordem', () => gravarOrdem(rascunho, i => i, 'Ordem salva 💜')),
+    botao('btn ghost', 'Cancelar', () => { rascunho = null; desenharLinha(); }),
+    botao('btn ghost', 'Voltar à ordem por data', () => confirm('Desfazer a ordem personalizada?') && gravarOrdem(rascunho, () => fs.deleteField(), 'Ordenado por data')));
+  $('lt-lista').replaceChildren(barra, ...rascunho.map((d, i) => {
+    const x = d.data(), linha = el('div', 'lr-org'), img = el('img'), txt = el('span', null, (i + 1) + '. ' + x.legenda);
+    if (String(x.img).startsWith('data:image/jpeg;base64,')) img.src = x.img;
+    img.alt = '';
+    const seta = (rotulo, nome, para) => { const b = botao('btn ghost', rotulo, () => mover(i, para)); b.title = nome; b.setAttribute('aria-label', nome); b.disabled = para < 0 || para >= rascunho.length || para === i; return b; };
+    linha.append(img, txt, seta('⤒', 'Mandar pro começo', 0), seta('↑', 'Subir', i - 1), seta('↓', 'Descer', i + 1));
+    return linha;
+  }));
+}
+function desenharLinha() {
+  btOrg.hidden = !!rascunho || fotos.length < 2;
+  if (rascunho) return desenharOrganizar();
+  $('lt-lista').replaceChildren(...emOrdem(fotos).map(d => {
+    const x = d.data(), f = el('figure', 'lr-foto'), img = el('img'), c = el('figcaption', null, x.legenda);
+    if (String(x.img).startsWith('data:image/jpeg;base64,')) img.src = x.img;
+    img.alt = x.legenda; img.loading = 'lazy';
+    c.append(el('small', null, dataBR(deISO(x.data)) + (x.local ? ' · 📍 ' + x.local : '') + ' · por ' + (x.quem === 'ele' ? 'Thiago' : 'Sandy')));
+    f.append(img, c, apagar(d.ref)); return f;
+  }));
+  if (!fotos.length) $('lt-lista').append(vazio('A primeira foto ainda está pra chegar.'));
+}
+// carrega todas: a ordem personalizada não funciona vendo só um pedaço
 function ligarLinha() {
   pararLinha && pararLinha();
-  pararLinha = fs.onSnapshot(fs.query(fs.collection(db, 'linha'), fs.orderBy('data', 'desc'), fs.limit(limite)), s => {
-    $('lt-mais').hidden = s.size < limite;
-    $('lt-lista').replaceChildren(...s.docs.slice().reverse().map(d => {
-      const x = d.data(), f = el('figure', 'lr-foto'), img = el('img'), c = el('figcaption', null, x.legenda);
-      if (String(x.img).startsWith('data:image/jpeg;base64,')) img.src = x.img;
-      img.alt = x.legenda; img.loading = 'lazy';
-      c.append(el('small', null, dataBR(deISO(x.data)) + (x.local ? ' · 📍 ' + x.local : '') + ' · por ' + (x.quem === 'ele' ? 'Thiago' : 'Sandy')));
-      f.append(img, c, apagar(d.ref)); return f;
-    }));
-    if (s.empty) $('lt-lista').append(vazio('A primeira foto ainda está pra chegar.'));
+  $('lt-mais').hidden = true;
+  pararLinha = fs.onSnapshot(fs.query(fs.collection(db, 'linha'), fs.orderBy('data', 'asc')), s => {
+    fotos = s.docs;
+    if (!rascunho) desenharLinha();   // não bagunça enquanto você organiza
   }, semPermissao('lt-lista'));
 }
-$('lt-mais').onclick = () => { limite += 12; ligarLinha(); };
 
 /* ====================== roleta ====================== */
 let ideias = [], girando = false, pararRoleta = null;
